@@ -19,11 +19,11 @@ jobs:
       with:
         python-version: '3.12'
 
-    - name: 🛠️ 安装系统依赖和python依赖
+    - name: Install dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y xvfb x11-utils xdotool scrot fonts-noto-cjk
-        pip install seleniumbase requests
+        sudo apt-get install -y xvfb x11-utils xdotool scrot fonts-noto-cjk python3-tk python3-dev
+        pip install -U seleniumbase requests
         seleniumbase install chromedriver
 
     - name: ⚙ 设置代理 (sing-box)
@@ -33,15 +33,15 @@ jobs:
       run: |
         bash <(wget -qO- https://main.ssss.nyc.mn/setup_proxy.sh)
 
-    - name: 🚀 运行续期脚本
+    - name: Run renewal script
       env:
         KATABUMP_EMAIL: ${{ secrets.KATABUMP_EMAIL }}
         KATABUMP_PASSWORD: ${{ secrets.KATABUMP_PASSWORD }}
-        TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
         TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-      run: |
-        xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" \
-          python3 app.py
+        TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+        IS_PROXY: true
+        PROXY_SERVER: ${{ secrets.HTTP_PROXY }}
+      run: python app.py
 
     # 更新时间到time.txt,避免90天未更新导致工作流暂停
     - name: 🕒 更新运行时间
